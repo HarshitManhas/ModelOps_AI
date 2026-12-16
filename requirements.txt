@@ -4,3 +4,4 @@ uvicorn==0.34.3
 qdrant-client==1.14.3
 httpx==0.28.1
 pytest==8.4.1
+llama-cpp-python @ https://github.com/abetlen/llama-cpp-python/releases/download/v0.3.38/llama_cpp_python-0.3.38-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl#sha256=9a27213ff2b65614f3a25d87cf1721829588ed475650e84ded16a8dedb033426 ; sys_platform == "linux" and platform_machine == "x86_64"

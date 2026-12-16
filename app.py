@@ -1,5 +1,8 @@
 """Single-user FastAPI workbench with optimistic SQLite writes."""
+import base64
 import hashlib
+import hmac
+import zlib
 import json
 import math
 import os
@@ -19,7 +22,8 @@ app = FastAPI(title="ModelOps AI", version="2.0")
 engine = Engine()
 lock = Lock()
 database = Path(os.getenv("LAB_DB", "data/lab.sqlite3"))
-database.parent.mkdir(parents=True, exist_ok=True)
+hosted = os.getenv("VERCEL") == "1"
+signing_key = os.environ["LAB_SIGNING_KEY"].encode() if hosted else None
 signature = json.dumps([MODEL, OLLAMA, DOCS, CASES, VERSIONS], sort_keys=True).encode()
 key = hashlib.sha256(signature + (BASE / "engine.py").read_bytes()).hexdigest()
 
@@ -28,9 +32,30 @@ def connect():
     return sqlite3.connect(database, timeout=5)
 
 
-with closing(connect()) as db, db:
-    db.execute("CREATE TABLE IF NOT EXISTS lab (k TEXT PRIMARY KEY, revision INTEGER, value TEXT)")
-    db.execute("INSERT OR IGNORE INTO lab VALUES (?,0,?)", (key, json.dumps(engine.initial())))
+if not hosted:
+    database.parent.mkdir(parents=True, exist_ok=True)
+    with closing(connect()) as db, db:
+        db.execute("CREATE TABLE IF NOT EXISTS lab (k TEXT PRIMARY KEY, revision INTEGER, value TEXT)")
+        db.execute("INSERT OR IGNORE INTO lab VALUES (?,0,?)", (key, json.dumps(engine.initial())))
+
+
+def signed(s):
+    # Serverless instances share no mutable visitor data. Each tab stores its
+    # own authenticated snapshot. Bind scores to this engine and fixture set.
+    payload = zlib.compress(json.dumps(s, separators=(",", ":")).encode())
+    mac = hmac.digest(signing_key, key.encode() + payload, "sha256")
+    return dict(s, snapshot=base64.urlsafe_b64encode(mac + payload).decode())
+
+
+def restore(snapshot):
+    try:
+        raw = base64.b64decode(snapshot or "", altchars=b"-_", validate=True)
+        expected = hmac.digest(signing_key, key.encode() + raw[32:], "sha256")
+        if not hmac.compare_digest(raw[:32], expected):
+            raise ValueError
+        return json.loads(zlib.decompress(raw[32:]))
+    except ValueError as exc:
+        raise HTTPException(409, "Expired workspace. Reload to start again.") from exc
 
 
 class Params(BaseModel):
@@ -45,6 +70,7 @@ class Params(BaseModel):
 
 class Command(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid")
+    snapshot: str | None = Field(None, max_length=300000)
     revision: int = Field(ge=0)
     action: str = Field(max_length=20)
     data: Params = Field(default_factory=Params)
@@ -57,7 +83,7 @@ def home():
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "policies": len(DOCS)}
+    return {"status": "ok", "policies": len(DOCS), "model": MODEL or "Extractive", "hosted": hosted}
 
 
 @app.get("/api/catalog")
@@ -68,21 +94,30 @@ def catalog():
 
 @app.get("/api/state")
 def state():
+    if hosted:
+        return signed(engine.initial())
     with closing(connect()) as db:
         return json.loads(db.execute("SELECT value FROM lab WHERE k=?", (key,)).fetchone()[0])
+
+
+@app.post("/api/resume")
+def resume(cmd: Command):
+    if not hosted:
+        raise HTTPException(404)
+    return signed(restore(cmd.snapshot))
 
 
 @app.post("/api/action")
 def action(cmd: Command, request: Request):
     origin = request.headers.get("origin")
-    if origin and origin != str(request.base_url).rstrip("/"):
+    if origin and origin not in (str(request.base_url).rstrip("/"), "https://" + request.headers.get("host", "")):
         raise HTTPException(403, "Use the same origin as the application.")
     if request.headers.get("content-type", "").split(";")[0] != "application/json":
         raise HTTPException(415, "Use JSON.")
-    if not lock.acquire(blocking=False):
+    if not hosted and not lock.acquire(blocking=False):
         raise HTTPException(409, "A request is running. Refresh and try again.")
     try:
-        s = state()
+        s = restore(cmd.snapshot) if hosted else state()
         if cmd.revision != s["revision"]:
             raise HTTPException(409, "This view is out of date. Refresh and retry.")
         try:
@@ -91,6 +126,8 @@ def action(cmd: Command, request: Request):
             raise HTTPException(502, "Check the configured Ollama model and service.") from exc
         except ValueError as exc:
             raise HTTPException(400, str(exc)) from exc
+        if hosted:
+            return signed(s)
         with closing(connect()) as db, db:
             result = db.execute("UPDATE lab SET revision=?,value=? WHERE k=? AND revision=?",
                                 (s["revision"], json.dumps(s), key, cmd.revision))
@@ -98,11 +135,14 @@ def action(cmd: Command, request: Request):
                 raise HTTPException(409, "Concurrent edit. Refresh and retry.")
         return s
     finally:
-        lock.release()
+        if not hosted:
+            lock.release()
 
 
 @app.get("/metrics", response_class=PlainTextResponse)
 def metrics():
+    if hosted:
+        return f"modelops_policies {len(DOCS)}\nmodelops_suite_size {len(CASES)}\n"
     s = state()
     rows = s["log"]
     times = sorted(x["ms"]/1000 for x in rows)

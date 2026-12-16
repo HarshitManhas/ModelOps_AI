@@ -59,7 +59,7 @@
 <div class="bar mast"><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 21 16 29 30 21M2 15 16 23 30 15" fill="none" stroke="#7ee8ba" stroke-linejoin="round" stroke-width="2.5"/><path d="M1 9 16 1 31 9 16 17Z" fill="#7ee8ba"/><path d="m10 9 6-3 6 3-6 3Z" fill="#143d39"/></svg><span class="brand">ModelOps AI</span><span class="live" id="mo-live"></span></div>
 <nav class="bar tabs" aria-label="Workspace" id="mo-tabs"></nav>
 <div id="mo-message" class="msg" role="status"></div>
-<div id="mo-view" class="content" aria-live="polite"></div>
+<div id="mo-view" class="content" aria-live="polite">Loading the policy library…</div>
 <div class="bar foot sub" id="mo-foot"></div>
 </div>
 <script>
@@ -114,7 +114,7 @@ function mount(lab,state,send,save=()=>{}) {
   }
   function assistant(){
     const last=state.log[0]
-    return `<div class="bar"><div class="grow"><h2 class="heading">Ask the handbook</h2><div class="sub">Northwind · Employee policies · Sample data</div></div></div>
+    return `<div class="bar"><div class="grow"><h2 class="heading">Ask the handbook</h2><div class="sub">Northwind · Employee policies · Sample data${state.snapshot?" · Private to this tab":""}</div></div></div>
       <form class="bar" id="mo-ask"><input id="mo-question" aria-label="Policy question" required maxlength="300" value="${esc(draft)}" placeholder="Ask about a policy…" autocomplete="off"><button class="solid" type="submit">Ask ↗</button></form>
       <div class="bar gap">${[[0,'Paid leave'],[3,'Remote work'],[5,'Travel claims'],[10,'Gym membership']].map(([i,name])=>`<button class="suggest" data-sample="${i}">${name}</button>`).join('')}<button class="suggest" data-contractor="1">Contractor leave</button></div>
       ${last?`<div class="box"><div style="margin-bottom:12px"><b>${esc(last.q)}</b></div>${response(last)}</div>`:''}
@@ -158,7 +158,7 @@ function mount(lab,state,send,save=()=>{}) {
     if(busy)return
     busy=true
     root.setAttribute('aria-busy','true')
-    message(['test','compare'].includes(action)?'Running checks…':'Working…')
+    message(['test','compare'].includes(action)?'Running release checks… The first comparison can take a minute.':action==='ask'?'Searching the handbook and generating an answer…':'Working…')
     root.querySelectorAll('button,input,select').forEach(el=>el.disabled=true)
     try {
       state=await send(state,action,data)
@@ -205,16 +205,35 @@ function mount(lab,state,send,save=()=>{}) {
 }
 async function request(path,options={}) {
   const r=await fetch(path,{cache:'no-store',...options})
-  const data=await r.json()
-  if(!r.ok)throw Error(typeof data.detail==='string'?data.detail:'Request failed. Check the input.')
+  const data=await r.json().catch(()=>({detail:'Server unavailable. Please try again.'}))
+  if(!r.ok)throw Object.assign(Error(typeof data.detail==='string'?data.detail:'Request failed. Check the input.'),{status:r.status})
   return data
 }
 async function boot(){
-  const [lab,state]=await Promise.all([request('/api/catalog'),request('/api/state')])
+  const [lab,initial]=await Promise.all([request('/api/catalog'),request('/api/state')])
+  const storageKey='modelops-tab-v1'
+  let state=initial
+  if(initial.snapshot){
+    let snapshot
+    try {snapshot=sessionStorage.getItem(storageKey)} catch {}
+    if(snapshot){
+      try {
+        state=await request('/api/resume',{method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({snapshot,revision:0,action:'resume'})})
+      } catch(e) {
+        if(e.status!==409)throw e
+        sessionStorage.removeItem(storageKey)
+      }
+    }
+  }
   mount(lab,state,(current,action,data)=>request('/api/action',{
     method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({revision:current.revision,action,data})
-  }))
+    body:JSON.stringify({revision:current.revision,snapshot:current.snapshot,action,data})
+  }),updated=>{
+    if(updated.snapshot){
+      try { sessionStorage.setItem(storageKey,updated.snapshot) } catch {}
+    }
+  })
 }
 boot().catch(e=>document.getElementById('mo-message').textContent=e.message)
 </script></body></html>

@@ -5,3 +5,8 @@ __pycache__
 .pytest_cache
 .env
 *.pyc
+
+*.gguf
+*.part
+.vercel/
+.env.*

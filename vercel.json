@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "fastapi",
+  "buildCommand": "python3 embedded.py",
+  "functions": {
+    "app.py": {
+      "maxDuration": 300,
+      "includeFiles": "model.gguf",
+      "excludeFiles": "{.github/**,docs/**,monitoring/**,test_*.py}"
+    }
+  }
+}

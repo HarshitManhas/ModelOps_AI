@@ -66,3 +66,21 @@ def test_policy_scope():
     lab.act(state, "compare", {})
     assert [state["runs"][v]["count"] for v in ("v1","v2","v3","v4")] == [12,7,12,13]
     assert state["runs"]["v4"]["passed"]
+
+
+def test_serverless_isolation(monkeypatch):
+    monkeypatch.setattr(app, "hosted", True)
+    monkeypatch.setattr(app, "signing_key", os.urandom(32))
+    def post(snapshot, **changes):
+        payload = {"snapshot":snapshot, "action":"ask", "revision":0, "data":{"q":"paid leave"}}
+        return client.post("/api/action", json={**payload, **changes})
+
+    initial = client.get("/api/state").json()
+    result = post(initial["snapshot"]).json()
+    assert result["log"][0]["q"] == "paid leave"
+    assert client.get("/api/state").json()["log"] == []
+    assert post(result["snapshot"]).status_code == 409
+    assert post("bad").status_code == 409
+    assert post(initial["snapshot"], action="activate", data={"v":"v4"}).status_code == 400
+    restored = client.post("/api/resume", json={"snapshot":result["snapshot"], "revision":0, "action":"resume"})
+    assert restored.json()["log"] == result["log"]

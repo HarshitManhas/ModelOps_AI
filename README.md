@@ -40,8 +40,10 @@ flowchart LR
   Checks --> Engine
   Engine --> Search[Embedded Qdrant]
   Handbook[Handbook passages] --> Search
+  Engine -->|Vercel| CPU[SmolLM2 via llama.cpp]
   Engine -. Optional .-> Ollama[Local Ollama]
-  API --> DB[(SQLite)]
+  API -->|Local| DB[(SQLite)]
+  API -->|Hosted| Tab[Signed tab state]
   Prom[Prometheus] -->|GET /metrics| API
   Grafana[Grafana] --> Prom
 ~~~
@@ -64,6 +66,16 @@ The offline suite starts with ten answerable questions and two expected refusals
 | v4 · Eligibility | Decline questions about uncovered employment groups | 12/12 | **13/13** |
 
 The archived index gives outdated answers about paid leave, remote work and travel expenses. The contractor case exposes a different problem. Both v1 and v3 find the correct policy but apply it too broadly. The v4 rule recognizes a short list of employment terms and can miss paraphrases. These scores cover the included examples only.
+
+## Hosted model
+
+The Vercel app runs [SmolLM2-360M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct) on CPU inside FastAPI using llama.cpp. At build time, [embedded.py](embedded.py) downloads [Bartowski’s Q4_K_M quantization](https://huggingface.co/bartowski/SmolLM2-360M-Instruct-GGUF) and verifies its SHA-256 digest. The [Apache 2.0 license](https://www.apache.org/licenses/LICENSE-2.0) applies to the model. No external inference endpoint or API key is required.
+
+Qdrant retrieves a passage. The model decodes under a grammar that permits a verbatim quotation or a refusal. The eligibility rule and low-confidence retrieval can decline a question before generation. Built-in evaluation answers may be reused on the same warm worker. The first comparison can take longer.
+
+Each tab holds a signed snapshot of its requests, votes, tests and release decisions in session storage. Refreshing restores that tab. Use sample questions only. The hosted metrics endpoint exposes public catalog sizes, while request-level Prometheus and Grafana monitoring is available with the local Docker setup.
+
+To reproduce the hosted model on Linux x86-64, install the dependencies below, run `python embedded.py` and launch Uvicorn with `MODEL_BACKEND=embedded`. For a Vercel deployment, choose the FastAPI framework and set `LAB_SIGNING_KEY` to a private random value of at least 32 bytes in the project settings.
 
 ## Run locally
 
@@ -117,7 +129,7 @@ python -m pytest -q
 python check.py v4
 ~~~
 
-The four Python tests cover retrieval, rejection of unsupported model output, the release cycle and the contractor regression. Run `python check.py v2` to reproduce a failed release with exit code 1.
+The Python tests cover retrieval, rejection of unsupported model output, the release cycle, the contractor regression and isolation of hosted sessions. Run `python check.py v2` to reproduce a failed release with exit code 1.
 
 The CLI reads the 12 checked-in cases. Browser-added cases stay in SQLite. To make a case permanent, add it to [the evaluation suite](fixtures/suite.json) and update the expected counts in [the tests](test_app.py).
 
