@@ -69,7 +69,7 @@ The archived index gives outdated answers about paid leave, remote work and trav
 
 ## Hosted model
 
-The Vercel app runs [SmolLM2-360M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct) on CPU inside FastAPI using llama.cpp. At build time, [embedded.py](embedded.py) downloads [Bartowski’s Q4_K_M quantization](https://huggingface.co/bartowski/SmolLM2-360M-Instruct-GGUF) and verifies its SHA-256 digest. The [Apache 2.0 license](https://www.apache.org/licenses/LICENSE-2.0) applies to the model. No external inference endpoint or API key is required.
+The Vercel app runs [SmolLM2-360M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct) on CPU inside FastAPI using llama.cpp. On the first inference in a cold worker, [embedded.py](embedded.py) downloads [Bartowski’s Q4_K_M quantization](https://huggingface.co/bartowski/SmolLM2-360M-Instruct-GGUF) and verifies its SHA-256 digest before loading it from temporary storage. The [Apache 2.0 license](https://www.apache.org/licenses/LICENSE-2.0) applies to the model. No external inference endpoint or API key is required.
 
 Qdrant retrieves a passage. The model decodes under a grammar that permits a verbatim quotation or a refusal. The eligibility rule and low-confidence retrieval can decline a question before generation. Built-in evaluation answers may be reused on the same warm worker. The first comparison can take longer.
 

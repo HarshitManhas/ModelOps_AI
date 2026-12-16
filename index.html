@@ -158,7 +158,7 @@ function mount(lab,state,send,save=()=>{}) {
     if(busy)return
     busy=true
     root.setAttribute('aria-busy','true')
-    message(['test','compare'].includes(action)?'Running release checks… The first comparison can take a minute.':action==='ask'?'Searching the handbook and generating an answer…':'Working…')
+    message(['test','compare'].includes(action)?'Running release checks… The first comparison can take a minute.':action==='ask'?'Generating an answer… The model may take a moment to load on the first request.':'Working…')
     root.querySelectorAll('button,input,select').forEach(el=>el.disabled=true)
     try {
       state=await send(state,action,data)

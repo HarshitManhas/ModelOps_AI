@@ -12,7 +12,10 @@ REPO = "bartowski/SmolLM2-360M-Instruct-GGUF"
 REVISION = "7be6f65f1db715fe5dc5a4634c0d459b4eed42ec"
 FILENAME = "SmolLM2-360M-Instruct-Q4_K_M.gguf"
 DIGEST = "2fa3f013dcdd7b99f9b237717fa0b12d75bbb89984cc1274be1471a465bac9c2"
-WEIGHTS = Path(os.getenv("GGUF_PATH") or Path(__file__).with_name("model.gguf"))
+WEIGHTS = Path(os.getenv("GGUF_PATH") or (
+    Path("/tmp") / f"{DIGEST}.gguf" if os.getenv("VERCEL") == "1"
+    else Path(__file__).with_name("model.gguf")
+))
 LOCK = Lock()
 
 
@@ -38,6 +41,12 @@ def download():
 def model():
     from llama_cpp import Llama
 
+    if not WEIGHTS.exists() and os.getenv("VERCEL") == "1":
+        import fcntl
+        with WEIGHTS.with_suffix(".lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            if not WEIGHTS.exists():
+                download()
     return Llama(model_path=str(WEIGHTS), n_ctx=1024, n_threads=2, n_threads_batch=2,
                  n_batch=256, n_gpu_layers=0, verbose=False, seed=42)
 
