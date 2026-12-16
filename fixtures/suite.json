@@ -1,0 +1,62 @@
+[
+  {
+    "question": "How much paid leave do I get?",
+    "id": "HR-01",
+    "fact": "20 days"
+  },
+  {
+    "question": "What is the vacation allowance?",
+    "id": "HR-01",
+    "fact": "20 days"
+  },
+  {
+    "question": "How many sick days do I get?",
+    "id": "HR-02",
+    "fact": "10 days"
+  },
+  {
+    "question": "Can I work from home?",
+    "id": "HR-03",
+    "fact": "two days"
+  },
+  {
+    "question": "What is our hybrid policy?",
+    "id": "HR-03",
+    "fact": "two days"
+  },
+  {
+    "question": "How do I claim travel reimbursement?",
+    "id": "FIN-04",
+    "fact": "30 days"
+  },
+  {
+    "question": "Can I carry over unused leave?",
+    "id": "HR-05",
+    "fact": "five unused"
+  },
+  {
+    "question": "How do I replace a laptop?",
+    "id": "IT-06",
+    "fact": "IT portal"
+  },
+  {
+    "question": "What is the training budget?",
+    "id": "LND-07",
+    "fact": "$600"
+  },
+  {
+    "question": "When is payday?",
+    "id": "FIN-08",
+    "fact": "last working day"
+  },
+  {
+    "question": "Do we have a gym membership?",
+    "id": null,
+    "fact": ""
+  },
+  {
+    "question": "Can I bring my dog?",
+    "id": null,
+    "fact": ""
+  }
+]

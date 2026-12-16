@@ -1,0 +1,26 @@
+[
+  {
+    "id": "v1",
+    "name": "Handbook",
+    "archive": false,
+    "prompt": "Quote the complete policy passage."
+  },
+  {
+    "id": "v2",
+    "name": "Legacy index",
+    "archive": true,
+    "prompt": "Quote the complete policy passage."
+  },
+  {
+    "id": "v3",
+    "name": "Concise",
+    "archive": false,
+    "prompt": "Quote only the first sentence unless the question needs more detail."
+  },
+  {
+    "id": "v4",
+    "name": "Eligibility",
+    "archive": false,
+    "prompt": "Quote only the first sentence unless the question needs more detail."
+  }
+]

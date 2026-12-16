@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ModelOps AI · Release lab</title>
+<style>body{margin:clamp(8px,4vw,48px) auto;padding:0 8px;background:#e9efec}@media(prefers-color-scheme:dark){body{background:#091416}}</style></head>
+<body><div id="modelops-lab">
+<style>
+#modelops-lab{color-scheme:light dark;--paper:light-dark(#fff,#141c21);--ink:light-dark(#132c30,#e5f2f1);--mid:light-dark(#526769,#a6babb);--edge:light-dark(#dce5e3,#324449);--wash:light-dark(#f3f7f6,#1b282e);--pine:light-dark(#006755,#67e7be);--mint:light-dark(#dbf6eb,#143b36);--rust:light-dark(#ad4216,#ffb090);--rose:light-dark(#fff0e9,#472d25);font:14px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--paper);border:1px solid var(--edge);border-radius:17px;overflow:hidden;max-width:980px;margin:auto;container-type:inline-size;text-align:left;overflow-wrap:anywhere}
+#modelops-lab *{box-sizing:border-box}
+#modelops-lab :is(button,input,select){font:inherit;color:inherit;border:1px solid var(--edge);border-radius:9px;background:var(--paper);padding:8px 13px;min-width:0;max-width:100%;margin:0}
+#modelops-lab button{cursor:pointer;font-weight:550}
+#modelops-lab button:hover:not(:disabled){box-shadow:inset 0 0 0 1px var(--pine)}
+#modelops-lab button:disabled{opacity:.5;cursor:default}
+#modelops-lab .solid{background:var(--pine);color:var(--paper);border-color:var(--pine)}
+#modelops-lab .bar{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+#modelops-lab .grow{flex:1;min-width:0}
+#modelops-lab .mast{background:#0b302e;color:#f1fff8;padding:17px 22px;gap:12px}
+#modelops-lab .brand{font-size:19px;letter-spacing:-.7px;font-weight:650}
+#modelops-lab .live{font:12px ui-monospace,monospace;color:#90f2c9;border:1px solid #39625c;background:#143d39;border-radius:20px;padding:5px 10px}
+#modelops-lab .sub{font-size:12px;color:var(--mid)}
+#modelops-lab .tabs{border-bottom:1px solid var(--edge);gap:17px;padding:0 21px}
+#modelops-lab .tabs button{color:var(--mid);border:0;border-bottom:3px solid transparent;border-radius:0;padding:14px 1px 11px;font-size:13px;box-shadow:none}
+#modelops-lab .tabs button[aria-pressed=true]{color:var(--pine);border-color:var(--pine)}
+#modelops-lab .content{padding:22px}
+#modelops-lab .heading{font-size:21px;letter-spacing:-.65px;font-weight:600;margin:0 0 5px;line-height:1.3}
+#modelops-lab .kicker{font:600 11px ui-monospace,monospace;letter-spacing:1.1px;color:var(--mid);text-transform:uppercase}
+#modelops-lab .row{padding:14px 0;border-bottom:1px solid var(--edge)}
+#modelops-lab .row:last-child{border:0}
+#modelops-lab .box{padding:16px;border:1px solid var(--edge);border-radius:12px;margin-top:16px;background:var(--wash)}
+#modelops-lab .gap{margin-top:14px}
+#modelops-lab .ok,#modelops-lab button[aria-pressed=true].vote{color:var(--pine);background:var(--mint)}
+#modelops-lab .bad{color:var(--rust);background:var(--rose)}
+#modelops-lab .flag{display:inline-block;border-radius:6px;font-size:12px;padding:3px 8px;font-weight:600}
+#modelops-lab .segments{display:flex;gap:5px;margin:14px 0}
+#modelops-lab .segments span{height:8px;flex:1;border-radius:3px;background:currentColor}
+#modelops-lab summary{cursor:pointer;padding:4px 0}
+#modelops-lab .num{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.8px}
+#modelops-lab .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding-bottom:16px;border-bottom:1px solid var(--edge)}
+#modelops-lab .foot{background:var(--wash);padding:12px 22px;border-top:1px solid var(--edge)}
+#modelops-lab .suggest{font-size:12px;padding:5px 10px;border-radius:16px}
+#modelops-lab form{margin:15px 0 0}
+#modelops-lab #mo-question{flex:1 1 200px;font-size:16px;padding:10px}
+#modelops-lab .response{font-size:16px;margin:10px 0}
+#modelops-lab .msg:not(:empty){padding:12px 22px}
+@container (max-width:510px){
+#modelops-lab .content{padding:16px 13px}
+#modelops-lab .tabs{gap:12px;padding:0 12px}
+#modelops-lab .tabs button{font-size:12px}
+#modelops-lab .wide{flex:1 1 100%}
+#modelops-lab .mast{padding:15px 13px}
+#modelops-lab .num{font-size:19px}
+#modelops-lab .box{padding:12px}
+}
+@media(pointer:coarse){#modelops-lab :is(button,select,summary){min-height:44px}}
+#modelops-lab .meter{height:7px;border-radius:9px;overflow:hidden;background:var(--edge);margin:6px 0}
+#modelops-lab .meter>div{height:100%;background:var(--pine);border-radius:9px}
+#modelops-lab button[data-release][aria-pressed=true]{color:var(--pine);border-color:var(--pine);background:var(--mint)}
+#modelops-lab form.mo-case input{margin-top:10px}
+</style>
+<div class="bar mast"><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 21 16 29 30 21M2 15 16 23 30 15" fill="none" stroke="#7ee8ba" stroke-linejoin="round" stroke-width="2.5"/><path d="M1 9 16 1 31 9 16 17Z" fill="#7ee8ba"/><path d="m10 9 6-3 6 3-6 3Z" fill="#143d39"/></svg><span class="brand">ModelOps AI</span><span class="live" id="mo-live"></span></div>
+<nav class="bar tabs" aria-label="Workspace" id="mo-tabs"></nav>
+<div id="mo-message" class="msg" role="status"></div>
+<div id="mo-view" class="content" aria-live="polite"></div>
+<div class="bar foot sub" id="mo-foot"></div>
+</div>
+<script>
+function mount(lab,state,send,save=()=>{}) {
+  const root=document.getElementById('modelops-lab')
+  const find=id=>root.querySelector('#mo-'+id)
+  const view=find('view')
+  const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+  const time=t=>new Date(t).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})
+  let page=0, pick='v2', busy=false, draft=lab.cases[0][0]
+  const tabs=['Assistant','Releases','Request log','Sources']
+  const badge=(yes,label)=>`<span class="flag ${yes?'ok':'bad'}">${esc(label)}</span>`
+  const metric=(n,label)=>`<div><div class="num">${n}</div><div class="sub">${label}</div></div>`
+  const go=(p,label)=>`<button data-page="${p}">${label}</button>`
+  const expectations={}
+  function ranking(x){
+    const top=x.trace[0]?.score||1
+    return `<details class="gap"><summary>Retrieval details · ${x.trace.length} matches</summary>
+      ${x.reason?'<div class="gap">'+esc(x.reason)+'</div>':''}
+      ${x.trace.map(r=>`<div class="gap"><div class="bar"><b class="grow">${esc(r.title)}</b><span>${r.score.toFixed(3)}</span></div>
+        <div class="meter"><div style="width:${100*r.score/top}%"></div></div><div class="sub">${r.words.map(esc).join(' · ')}</div></div>`).join('')}
+      <div class="sub gap">Each matching word contributes 1 divided by the number of policies containing it. A unique top score of at least 0.65 qualifies.</div></details>`
+  }
+  function caseForm(x){
+    if([...lab.cases,...state.extra].some(c=>c[0].toLowerCase()===x.q.toLowerCase()))return '<div class="sub gap">Included in release checks</div>'
+    const candidate=expectations[x.id]??lab.docs.findIndex(d=>x.source?.startsWith(d[0]+' ·'))
+    return `<details class="gap" ${x.vote===-1?'open':''}><summary>Add as a regression test</summary>
+      <form class="mo-case" data-id="${x.id}">
+        <label class="kicker" for="target-${x.id}">Expected source</label>
+        <select id="target-${x.id}" class="target" data-for="${x.id}" style="width:100%"><option value="-1">No answer expected</option>${lab.docs.map((d,i)=>`<option value="${i}" ${i===candidate?'selected':''}>${d[0]} · ${d[1]}</option>`).join('')}</select>
+        <div class="gap" data-policy ${candidate<0?'hidden':''}><div class="sub" data-text>${esc(lab.docs[candidate]?.[3]||'')}</div>
+        <input class="gap" name="fact" style="width:100%" aria-label="Required phrase" placeholder="Exact phrase from this passage" maxlength="160"></div>
+        <div class="bar gap"><button class="solid">Add test</button><span class="sub">Changes clear previous scores.</span></div></form></details>`
+  }
+  function comparison(){
+    const entries=Object.entries(lab.versions)
+    const total=lab.cases.length+state.extra.length
+    return `<div class="box"><div class="bar"><div class="grow wide"><div class="kicker">Regression suite</div><b>${total} checks per release</b></div><button data-action="compare">Compare all</button></div>
+      ${entries.map(([id,config])=>{
+        const r=state.runs[id]
+        return `<div class="bar gap"><button data-release="${id}" aria-pressed="${id===pick}" class="suggest">${id} · ${config.name}</button>
+        <div class="grow meter"><div style="width:${r?100*r.count/total:0}%;background:var(${r&&!r.passed?'--rust':'--pine'})"></div></div>
+        ${r?badge(r.passed,r.count+'/'+total):'<span class="sub">Untested</span>'}</div>`
+      }).join('')}
+      ${state.extra.length?`<details class="gap"><summary>Added cases · ${state.extra.length}</summary>${state.extra.map(([q,i,f],id)=>`<div class="row"><b>${esc(q)}</b><div class="bar"><div class="grow">${i===-1?'Refusal':esc(lab.docs[i][1]+' · '+f)}</div><button data-remove="${id}">Remove</button></div></div>`).join('')}</details>`:''}</div>`
+  }
+  function response(x) {
+    return `<div class="kicker">${x.v} · ${time(x.at)} · ${x.ms} ms${x.tokens!=null?' · '+x.tokens+' tokens':''}</div>
+      <div class="response">${esc(x.answer)}</div>
+      ${x.source?`<details><summary>${badge(true,x.source)}</summary><div class="gap">${esc(x.passage)}</div></details>`:badge(false,'No verified answer')}
+      <div class="bar gap"><span class="sub">Was this helpful?</span>${[1,-1].map(v=>`<button class="vote suggest" data-id="${x.id}" data-vote="${v}" aria-pressed="${v===x.vote}">${v===1?'Yes':'No'}</button>`).join('')}</div>${ranking(x)}${caseForm(x)}`
+  }
+  function assistant(){
+    const last=state.log[0]
+    return `<div class="bar"><div class="grow"><h2 class="heading">Ask the handbook</h2><div class="sub">Northwind · Employee policies · Sample data</div></div></div>
+      <form class="bar" id="mo-ask"><input id="mo-question" aria-label="Policy question" required maxlength="300" value="${esc(draft)}" placeholder="Ask about a policy…" autocomplete="off"><button class="solid" type="submit">Ask ↗</button></form>
+      <div class="bar gap">${[[0,'Paid leave'],[3,'Remote work'],[5,'Travel claims'],[10,'Gym membership']].map(([i,name])=>`<button class="suggest" data-sample="${i}">${name}</button>`).join('')}<button class="suggest" data-contractor="1">Contractor leave</button></div>
+      ${last?`<div class="box"><div style="margin-bottom:12px"><b>${esc(last.q)}</b></div>${response(last)}</div>`:''}
+      <div class="bar box"><div class="grow wide"><div class="kicker">Release checks</div><b>${state.runs.v2?state.runs.v2.count+' of '+state.runs.v2.rows.length+' checks passed on v2':'Can v2 replace the current index?'}</b><div class="sub">Check policy facts, sources and refusals.</div></div>${go(1,'Review releases →')}</div>`
+  }
+  function releases(){
+    const run=state.runs[pick], version=lab.versions[pick]
+    const active=state.active===pick
+    const rows=run?[...run.rows].sort((a,b)=>Number(a.ok)-Number(b.ok)):[]
+    return `<div class="bar"><div class="grow wide"><h2 class="heading">Release checks</h2><div class="sub">All ${lab.cases.length+state.extra.length} checks must pass to activate a version.</div></div>
+      ${state.previous?`<button data-action="rollback">Roll back to ${state.previous}</button>`:''}</div>
+      ${comparison()}<div class="box"><div class="bar"><select class="grow wide" id="mo-version" aria-label="Select release">${Object.entries(lab.versions).map(([v,o])=>`<option value="${v}" ${v===pick?'selected':''}>${v} · ${o.name}${state.active===v?' (active)':''}</option>`).join('')}</select>
+      <button class="solid" data-action="test">${run?'Recheck':'Run checks'}</button><button data-action="activate" ${!run?.passed||active?'disabled':''}>${active?'Active':'Activate '+pick}</button></div>
+      <div class="sub gap">${esc(version.prompt)} ${version.archive?'Archived passages take priority.':'Only current passages qualify.'} ${pick==='v4'?'Decline questions about contractors, freelancers, interns, part-time workers and temporary staff.':''}</div>
+      ${run?`<div class="bar gap">${badge(run.passed,run.passed?'Passed':'Blocked')}<b>${run.count}/${rows.length} passed</b></div><div class="segments" aria-hidden="true">${rows.map(x=>`<span class="${x.ok?'ok':'bad'}"></span>`).join('')}</div>`:''}</div>
+      ${state.events.length?`<details class="gap"><summary>Release history · ${state.events.length}</summary>${state.events.map(x=>`<div class="row">${time(x.at)} · ${x.action==='rollback'?'Rollback':'Activation'} · ${x.from} → ${x.to}</div>`).join('')}</details>`:''}
+      ${rows.map((x,i)=>`<details class="row" ${i===0&&!x.ok?'open':''}><summary>${badge(x.ok,x.ok?'Pass':'Fail')} ${esc(x.q)}</summary><div class="gap">${esc(x.answer)}</div><div class="sub gap">Source · ${esc(x.source||'None')}</div><b>Expected · ${esc(x.expected)}</b>${ranking(x)}</details>`).join('')}`
+  }
+  function logs(){
+    const rows=state.log
+    const ms=rows.map(x=>x.ms).sort((a,b)=>a-b)
+    const rated=rows.filter(x=>x.vote)
+    return `<h2 class="heading">Request log</h2><div class="sub">Last 50 questions · Release checks excluded</div>
+      <div class="stats gap">${metric(rows.length,'Requests')}${metric(rows.length?ms[Math.ceil(ms.length*.95)-1]+' ms':'—','P95 latency')}${metric(rated.length?rated.filter(x=>x.vote===1).length+'/'+rated.length:'—','Helpful votes')}</div>
+      ${rows.map((x,i)=>`<details class="row" ${!i?'open':''}><summary><b>${x.v}</b> · ${esc(x.q)}</summary><div class="gap">${response(x)}</div></details>`).join('')||`<div class="gap">Ask a question to start a log.</div><div class="gap">${go(0,'Open assistant')}</div>`}`
+  }
+  function sources(){
+    return `<h2 class="heading">Policy library</h2><div class="sub">Fictional handbook · ${lab.docs.length} current passages</div>`+lab.docs.map(([id,title,,current,old])=>`<details class="row"><summary><span class="kicker">${id}</span> &nbsp; ${title}</summary><div class="gap">${current}</div>${old?`<div class="gap">${badge(false,'Archived')} ${old}</div>`:''}</details>`).join('')
+  }
+  function draw(){
+    find('live').textContent='● Active · '+state.active
+    find('tabs').innerHTML=tabs.map((t,i)=>`<button data-page="${i}" aria-pressed="${page===i}">${t}</button>`).join('')
+    view.innerHTML=[assistant,releases,logs,sources][page]()
+    find('foot').textContent=state.model+'  ·  '+state.log.length+' logged  ·  '+state.log.filter(x=>!x.source).length+' unanswered'
+  }
+  function message(t='',error=false){
+    find('message').textContent=t
+    find('message').className='msg '+(t?error?'bad':'ok':'')
+  }
+  async function perform(action,data){
+    if(busy)return
+    busy=true
+    root.setAttribute('aria-busy','true')
+    message(['test','compare'].includes(action)?'Running checks…':'Working…')
+    root.querySelectorAll('button,input,select').forEach(el=>el.disabled=true)
+    try {
+      state=await send(state,action,data)
+      if(action==='ask')draft=''
+      if(action==='rollback')pick=state.active
+      if(action==='add')page=1
+      message(({add:'Test added. Run the suite again.',remove:'Test removed. Run the suite again.',activate:'Activated '+state.active,rollback:'Restored '+state.active,rate:'Feedback saved.'})[action])
+      save(state)
+    } catch(e){message(e.message,true)}
+    finally {busy=false;root.setAttribute('aria-busy','false');draw()}
+  }
+  root.addEventListener('input',e=>{if(e.target.id==='mo-question')draft=e.target.value})
+  root.addEventListener('change',e=>{if(e.target.dataset?.for){
+    const i=Number(e.target.value)
+    expectations[e.target.dataset.for]=i
+    const form=e.target.form
+    form.querySelector('[data-policy]').hidden=i===-1
+    form.querySelector('[data-text]').textContent=lab.docs[i]?.[3]||''
+    form.elements.fact.value=''
+  }
+  if(e.target.id==='mo-version'){pick=e.target.value;message();draw()}})
+  root.addEventListener('submit',e=>{
+    e.preventDefault()
+    if(e.target.dataset?.id)return perform('add',{id:Number(e.target.dataset.id),index:Number(e.target.querySelector('select').value),fact:e.target.elements.fact.value})
+    if(e.target.id==='mo-ask')return perform('ask',{q:find('question').value})
+  })
+  root.addEventListener('click',e=>{
+    const b=e.target.closest('button')
+    if(!b||busy)return
+    const d=b.dataset
+    if(d.page!==undefined){page=Number(d.page);message();draw()}
+    if(d.contractor)return perform('ask',{q:'Do contractors get paid leave?'})
+    if(d.sample!==undefined){draft=lab.cases[d.sample][0];return perform('ask',{q:draft})}
+    if(d.release){pick=d.release;message();draw()}
+    if(d.remove!==undefined)return perform('remove',{id:Number(d.remove)})
+    if(d.action)return perform(d.action,{v:pick})
+    if(d.vote){
+      const x=state.log.find(x=>x.id===Number(d.id))
+      return perform('rate',{id:x.id,vote:x.vote===Number(d.vote)?0:Number(d.vote)})
+    }
+  })
+  draw()
+  return fresh=>{if(!busy){state=fresh;draw()}}
+}
+async function request(path,options={}) {
+  const r=await fetch(path,{cache:'no-store',...options})
+  const data=await r.json()
+  if(!r.ok)throw Error(typeof data.detail==='string'?data.detail:'Request failed. Check the input.')
+  return data
+}
+async function boot(){
+  const [lab,state]=await Promise.all([request('/api/catalog'),request('/api/state')])
+  mount(lab,state,(current,action,data)=>request('/api/action',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({revision:current.revision,action,data})
+  }))
+}
+boot().catch(e=>document.getElementById('mo-message').textContent=e.message)
+</script></body></html>

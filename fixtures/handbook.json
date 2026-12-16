@@ -1,0 +1,53 @@
+[
+  {
+    "id": "HR-01",
+    "title": "Annual leave",
+    "keywords": "paid leave annual leave vacation pto time off holidays leave allowance paid leaves",
+    "body": "Full-time employees get 20 days of paid leave per calendar year. Request leave through People Hub at least five working days ahead.",
+    "archived": "Full-time employees get 15 days of paid leave per calendar year."
+  },
+  {
+    "id": "HR-02",
+    "title": "Sick leave",
+    "keywords": "sick illness medical certificate doctor note",
+    "body": "Employees get 10 days of paid sick leave per year. A medical certificate is required after three consecutive days."
+  },
+  {
+    "id": "HR-03",
+    "title": "Remote work",
+    "keywords": "wfh remote hybrid work from home office working remotely",
+    "body": "Employees may work from home two days per week with manager approval. Agree on the days with your team lead.",
+    "archived": "Employees may work from home one day per week."
+  },
+  {
+    "id": "FIN-04",
+    "title": "Travel expenses",
+    "keywords": "travel trips expenses receipts reimburse reimbursement claim airfare hotel",
+    "body": "Submit receipts through Expense Desk within 30 days of your trip. Attach your manager’s travel approval.",
+    "archived": "Submit receipts within 14 days of your trip."
+  },
+  {
+    "id": "HR-05",
+    "title": "Leave carryover",
+    "keywords": "carry over carryover forward roll rollover unused remaining expire",
+    "body": "Up to five unused vacation days carry over to the next year. Use them by March 31."
+  },
+  {
+    "id": "IT-06",
+    "title": "Equipment",
+    "keywords": "laptop equipment hardware replacement computer",
+    "body": "Request a replacement laptop through the IT portal. Include the asset number and a description of the fault."
+  },
+  {
+    "id": "LND-07",
+    "title": "Learning budget",
+    "keywords": "learning course education training certification budget",
+    "body": "Each employee has a $600 annual learning budget. Get manager approval before enrolling."
+  },
+  {
+    "id": "FIN-08",
+    "title": "Payroll",
+    "keywords": "payday payroll salary paid date pay day",
+    "body": "Salary is deposited on the last working day of each month. Contact Payroll for missing deposits."
+  }
+]

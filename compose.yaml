@@ -1,0 +1,25 @@
+services:
+  lab:
+    build: .
+    ports: ["127.0.0.1:3000:3000"]
+    volumes:
+      - lab-data:/app/data
+  prometheus:
+    image: prom/prometheus:v3.4.1
+    ports: ["127.0.0.1:9090:9090"]
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on: [lab]
+  grafana:
+    image: grafana/grafana:12.0.2
+    ports: ["127.0.0.1:3001:3000"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?Set GRAFANA_PASSWORD in .env}
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/lab.json
+    volumes:
+      - ./monitoring/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/lab.json:/var/lib/grafana/dashboards/lab.json:ro
+    depends_on: [prometheus]
+volumes:
+  lab-data:

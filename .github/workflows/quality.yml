@@ -1,0 +1,21 @@
+name: Release checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements.txt
+      - run: python -m pytest -q
+      - run: python check.py v4
+      - run: docker build -t modelops:test .
+      - name: Smoke test
+        run: |
+          docker run -d --name modelops -p 127.0.0.1:3000:3000 modelops:test
+          trap 'docker stop modelops' EXIT
+          curl --retry 10 --retry-all-errors --retry-delay 2 -fsS http://127.0.0.1:3000/health
