@@ -2,7 +2,7 @@
 
 **LLMOps for an employee policy assistant**
 
-[Run locally](#run-locally) · [Try a release](#try-a-release) · [Architecture](#architecture) · [Verified results](#verified-results) · [Monitoring](#monitoring)
+[Open the live demo](https://modelops-ai.vercel.app) · [Run locally](#run-locally) · [Try a release](#try-a-release) · [Architecture](#architecture) · [Verified results](#verified-results) · [Monitoring](#monitoring)
 
 “Do contractors get paid leave?” The assistant finds a real handbook passage and quotes it exactly. There's one problem. The passage only covers full-time employees.
 
@@ -12,7 +12,7 @@ ModelOps AI turns that mistake into a regression test. Compare four versions of 
 
 ## Try a release
 
-After [starting the app](#run-locally), open the [local dashboard](http://127.0.0.1:3000). The default setup uses a fictional employee handbook and needs no API key.
+Open the [live demo](https://modelops-ai.vercel.app) or [start the app locally](#run-locally). The default setup uses a fictional employee handbook and needs no API key.
 
 1. In **Assistant**, select **Contractor leave**. Open **Retrieval details** to see how the words “paid” and “leave” led to the annual leave policy.
 2. Under **Was this helpful?**, select **No**. Choose **No answer expected** and select **Add test**.
@@ -71,7 +71,7 @@ The archived index gives outdated answers about paid leave, remote work and trav
 
 The Vercel app runs [SmolLM2-360M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct) on CPU inside FastAPI using llama.cpp. On the first inference in a cold worker, [embedded.py](embedded.py) downloads [Bartowski’s Q4_K_M quantization](https://huggingface.co/bartowski/SmolLM2-360M-Instruct-GGUF) and verifies its SHA-256 digest before loading it from temporary storage. The [Apache 2.0 license](https://www.apache.org/licenses/LICENSE-2.0) applies to the model. No external inference endpoint or API key is required.
 
-Qdrant retrieves a passage. The model decodes under a grammar that permits a verbatim quotation or a refusal. The eligibility rule and low-confidence retrieval can decline a question before generation. Built-in evaluation answers may be reused on the same warm worker. The first comparison can take longer.
+Qdrant retrieves a passage. The model decodes under a grammar that permits a verbatim quotation or a refusal. The eligibility rule and low-confidence retrieval can decline a question before generation. During deployment, [prepare.py](prepare.py) runs the model on the 12 public questions for each version. **Compare all** scores those saved answers and runs any added questions live. **Recheck** runs every question live for the selected release. No visitor data enters the build.
 
 Each tab holds a signed snapshot of its requests, votes, tests and release decisions in session storage. Refreshing restores that tab. Use sample questions only. The hosted metrics endpoint exposes public catalog sizes, while request-level Prometheus and Grafana monitoring is available with the local Docker setup.
 

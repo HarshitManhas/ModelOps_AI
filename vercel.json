@@ -4,7 +4,9 @@
   "functions": {
     "app.py": {
       "maxDuration": 300,
-      "excludeFiles": "{.github/**,docs/**,monitoring/**,test_*.py}"
+      "excludeFiles": "{.github/**,docs/**,monitoring/**,test_*.py}",
+      "includeFiles": "evaluated.json"
     }
-  }
+  },
+  "buildCommand": "python3 prepare.py"
 }

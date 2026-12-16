@@ -10,3 +10,4 @@ __pycache__
 *.part
 .vercel/
 .env.*
+evaluated.json

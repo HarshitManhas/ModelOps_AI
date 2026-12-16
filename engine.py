@@ -3,7 +3,6 @@ import json
 import os
 import re
 from collections import Counter
-from functools import lru_cache
 from datetime import datetime, timezone
 from pathlib import Path
 from time import perf_counter
@@ -91,6 +90,9 @@ def generate(prompt, question, passage):
 class Engine:
     def __init__(self):
         self.index = Index()
+        cache = BASE / "evaluated.json"
+        self.baseline = (json.loads(cache.read_text(encoding="utf-8"))
+                         if EMBEDDED and os.getenv("VERCEL") == "1" and cache.exists() else {})
 
     def initial(self):
         return dict(active="v1", previous=None, runs={}, log=[], events=[], extra=[],
@@ -118,16 +120,14 @@ class Engine:
         out["ms"] = round((perf_counter() - start) * 1000, 2)
         return out
 
-    @lru_cache(maxsize=48)
-    def fixture_answer(self, question, version):
-        # Only public, immutable test fixtures can enter the shared cache.
-        return self.answer(question, version)
-
-    def evaluate(self, version, extra=()):
+    def evaluate(self, version, extra=(), *, compare=False):
         rows = []
-        for question, i, fact in [*CASES, *extra]:
-            if EMBEDDED and [question, i, fact] in CASES:
-                a = self.fixture_answer(question, version)
+        baseline = self.baseline.get(version, {}) if compare else {}
+        for n, (question, i, fact) in enumerate([*CASES, *extra]):
+            # Each deployment records model outputs only for public fixtures.
+            # Score them against the current suite, never reuse a prior score.
+            if n < len(CASES) and question in baseline:
+                a = baseline[question]
             else:
                 a = self.answer(question, version)
             if i < 0:
@@ -182,7 +182,7 @@ class Engine:
             s["runs"] = {}
         elif action in ("test", "compare"):
             for v in (VERSIONS if action == "compare" else [version]):
-                s["runs"][v] = self.evaluate(v, s["extra"])
+                s["runs"][v] = self.evaluate(v, s["extra"], compare=action == "compare")
         elif action in ("activate", "rollback"):
             target = s["previous"] if action == "rollback" else version
             if not target or target == s["active"]:

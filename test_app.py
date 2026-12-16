@@ -84,3 +84,23 @@ def test_serverless_isolation(monkeypatch):
     assert post(initial["snapshot"], action="activate", data={"v":"v4"}).status_code == 400
     restored = client.post("/api/resume", json={"snapshot":result["snapshot"], "revision":0, "action":"resume"})
     assert restored.json()["log"] == result["log"]
+
+
+def test_comparison_uses_only_fixed_model_outputs(monkeypatch):
+    lab = engine.Engine()
+    fixed = {q: lab.answer(q, "v1") for q, _, _ in engine.CASES}
+    lab.baseline = {"v1": fixed}
+    calls = []
+    original = lab.answer
+
+    def observe(question, version):
+        calls.append(question)
+        return original(question, version)
+
+    monkeypatch.setattr(lab, "answer", observe)
+    extra = [["When do we get paid?", 7, "last working day"]]
+    lab.evaluate("v1", extra, compare=True)
+    assert calls == [extra[0][0]]
+    calls.clear()
+    lab.evaluate("v1", extra)
+    assert len(calls) == 13

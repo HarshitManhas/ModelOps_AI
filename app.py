@@ -25,7 +25,7 @@ database = Path(os.getenv("LAB_DB", "data/lab.sqlite3"))
 hosted = os.getenv("VERCEL") == "1"
 signing_key = os.environ["LAB_SIGNING_KEY"].encode() if hosted else None
 signature = json.dumps([MODEL, OLLAMA, DOCS, CASES, VERSIONS], sort_keys=True).encode()
-key = hashlib.sha256(signature + (BASE / "engine.py").read_bytes()).hexdigest()
+key = hashlib.sha256(signature + (BASE / "engine.py").read_bytes() + (BASE / "embedded.py").read_bytes()).hexdigest()
 
 
 def connect():
